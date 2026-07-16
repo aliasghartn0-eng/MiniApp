@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="fa" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Vedad Team Super Shop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f5f3ff',
+                            100: '#eddbfd',
+                            500: '#a855f7',
+                            600: '#9333ea',
+                            700: '#7e22ce',
+                            800: '#6b21a8',
+                            900: '#581c87',
+                        },
+                        tg: {
+                            bg: '#18181b',
+                            card: '#27272a',
+                            text: '#f4f4f5',
+                            hint: '#a1a1aa'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700;900&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body {
+            font-family: 'Vazirmatn', 'Plus Jakarta Sans', sans-serif;
+            background-color: #0f0f12;
+            color: #f4f4f5;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden min-h-screen pb-20 select-none">
+
+    <header class="bg-zinc-900/80 backdrop-blur-md border-b border-zinc-800/80 sticky top-0 z-40 px-4 py-3 flex justify-between items-center transition-all">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-brand-600 to-purple-400 p-[2px] shadow-lg">
+                <div class="w-full h-full rounded-full bg-zinc-900 flex items-center justify-center font-bold text-brand-500" id="user-avatar">
+                    U
+                </div>
+            </div>
+            <div>
+                <h4 class="text-xs text-zinc-400" id="user-role-label">کاربر عادی</h4>
+                <h3 class="text-sm font-bold text-zinc-100" id="user-display-name">بزرگمهر</h3>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button onclick="toggleLanguage()" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 px-3 py-1.5 rounded-full text-xs font-semibold border border-zinc-700 transition flex items-center gap-1">
+                <i class="fa-solid fa-earth-americas"></i>
+                <span id="lang-btn-txt">EN</span>
+            </button>
+            <div onclick="switchView('wallet')" class="bg-zinc-800/90 border border-zinc-700/50 rounded-full px-3 py-1.5 flex items-center gap-1.5 cursor-pointer hover:bg-zinc-700 transition">
+                <i class="fa-solid fa-wallet text-amber-500 text-xs"></i>
+                <span class="text-xs font-bold text-amber-500" id="header-balance">0 تومان</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="p-4 max-w-lg mx-auto transition-all">
+
+        <section id="view-home" class="space-y-6">
+            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-brand-700 to-purple-800 p-5 shadow-xl min-h-[120px] flex flex-col justify-between">
+                <div class="space-y-1">
+                    <span class="text-[10px] bg-white/20 backdrop-blur-sm text-white px-2 py-0.5 rounded-full uppercase tracking-wider font-bold" id="banner-tag">ویژه</span>
+                    <h2 class="text-base font-black text-white leading-snug mt-1" id="banner-title">تخفیف ویژه نوروزی! ۴۰٪ تخفیف روی همه محصولات</h2>
+                </div>
+                <div class="flex justify-between items-center mt-3">
+                    <p class="text-[11px] text-purple-200" id="banner-sub">کد تخفیف: <span class="bg-white/30 text-white font-mono px-2 py-0.5 rounded select-all">VEDAD40</span></p>
+                    <i class="fa-solid fa-arrow-left text-white/50 text-xs animate-pulse"></i>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-sm font-black mb-3 text-zinc-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-grid-2 text-brand-500"></i>
+                    <span data-localize="categories">دسته‌بندی‌ها</span>
+                </h3>
+                <div class="grid grid-cols-3 gap-2" id="categories-grid">
+                    </div>
+            </div>
+
+            <div class="relative">
+                <span class="absolute inset-y-0 right-3 flex items-center pr-1 pointer-events-none">
+                    <i class="fa-solid fa-magnifying-glass text-zinc-500 text-xs"></i>
+                </span>
+                <input type="text" id="search-input" oninput="handleSearch()" placeholder="جستجو در بین خدمات..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl pr-9 pl-4 py-2.5 text-sm text-zinc-300 placeholder-zinc-500 focus:outline-none focus:border-brand-500 transition">
+            </div>
+
+            <div>
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="text-sm font-black text-zinc-300" data-localize="products">لیست خدمات و ابزارها</h3>
+                    <span class="text-xs text-zinc-500" id="products-count">14 محصول</span>
+                </div>
+                <div class="grid grid-cols-1 gap-3" id="products-list">
+                    </div>
+            </div>
+        </section>
+
+        <section id="view-cart" class="hidden space-y-4">
+            <h2 class="text-lg font-black text-zinc-100 flex items-center gap-2">
+                <i class="fa-solid fa-basket-shopping text-brand-500"></i>
+                <span data-localize="my_cart">سبد خرید شما</span>
+            </h2>
+
+            <div id="cart-items-container" class="space-y-3">
+                </div>
+
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
+                <label class="text-xs font-bold text-zinc-400 block" data-localize="have_promo">کد تخفیف دارید؟</label>
+                <div class="flex gap-2">
+                    <input type="text" id="promo-input" placeholder="کد را اینجا وارد کنید" class="flex-grow bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-200 placeholder-zinc-600 font-mono uppercase focus:outline-none focus:border-brand-500">
+                    <button onclick="applyPromoCode()" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 px-4 py-2 rounded-xl text-xs font-bold border border-zinc-700 transition" data-localize="apply">اعمال</button>
+                </div>
+                <p id="promo-msg" class="text-[11px] hidden"></p>
+            </div>
+
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-2 text-xs">
+                <div class="flex justify-between text-zinc-400">
+                    <span data-localize="subtotal">مجموع اقلام:</span>
+                    <span id="cart-subtotal">0 تومان</span>
+                </div>
+                <div class="flex justify-between text-emerald-500">
+                    <span data-localize="discount">تخفیف:</span>
+                    <span id="cart-discount">0- تومان</span>
+                </div>
+                <hr class="border-zinc-800 my-2">
+                <div class="flex justify-between text-sm font-black text-zinc-100">
+                    <span data-localize="final_total">مبلغ قابل پرداخت:</span>
+                    <span id="cart-final-total" class="text-brand-400">0 تومان</span>
+                </div>
+            </div>
+
+            <button onclick="processCheckout()" class="w-full bg-gradient-to-r from-brand-600 to-purple-600 hover:from-brand-500 hover:to-purple-500 text-white font-bold py-3.5 rounded-xl text-xs shadow-lg transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-credit-card"></i>
+                <span data-localize="pay_now">ثبت نهایی و پرداخت از ولت</span>
+            </button>
+        </section>
+
+        <section id="view-wallet" class="hidden space-y-4">
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 text-center space-y-3 relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 w-32 h-32 bg-brand-500/10 rounded-full blur-2xl"></div>
+                <h4 class="text-xs text-zinc-400 font-medium" data-localize="wallet_balance">موجودی کیف پول شما</h4>
+                <h2 class="text-3xl font-black text-amber-500" id="wallet-balance-big">0 تومان</h2>
+                <div class="inline-flex items-center gap-1.5 text-[10px] text-zinc-500 bg-zinc-950 px-3 py-1 rounded-full border border-zinc-800">
+                    <i class="fa-solid fa-shield-check text-emerald-500"></i>
+                    <span data-localize="safe_deposit">امن و معتبر از درگاه اختصاصی</span>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-sm font-black text-zinc-300 mb-3" data-localize="charge_wallet">روش‌های افزایش اعتبار</h3>
+                <div class="space-y-3">
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-zinc-200 flex items-center gap-2">
+                                <i class="fa-solid fa-credit-card text-blue-500 text-sm"></i> کارت به کارت شتابی
+                            </span>
+                            <span class="text-[10px] bg-blue-500/10 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full font-bold">کارت شتاب</span>
+                        </div>
+                        <div class="space-y-1.5 bg-zinc-950 p-3 rounded-xl border border-zinc-800/80 text-xs">
+                            <div class="flex justify-between items-center">
+                                <span class="text-zinc-500">شماره کارت مقصد:</span>
+                                <span class="font-mono text-zinc-200 select-all cursor-pointer flex items-center gap-1" onclick="copyText('6037997012345678', 'شماره کارت کپی شد!')">
+                                    6037-9970-1234-5678 <i class="fa-regular fa-copy text-[10px] text-zinc-500"></i>
+                                </span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-zinc-500">بنام دارنده کارت:</span>
+                                <span class="text-zinc-300">Mohammad Mahdi</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-zinc-500">حداقل واریز:</span>
+                                <span class="text-zinc-300">100,000 تومان</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-zinc-200 flex items-center gap-2">
+                                <i class="fa-brands fa-ethereum text-indigo-500 text-base"></i> شبکه رمز‌ارزها (USDT-Tether)
+                            </span>
+                            <span class="text-[10px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-2 py-0.5 rounded-full font-bold">TRC-20 / ERC-20</span>
+                        </div>
+                        <div class="space-y-1.5 bg-zinc-950 p-3 rounded-xl border border-zinc-800/80 text-xs">
+                            <div class="flex flex-col gap-1">
+                                <span class="text-zinc-500">آدرس ولت کریپتو:</span>
+                                <span class="font-mono text-zinc-200 break-all select-all cursor-pointer flex items-center gap-1 bg-zinc-900/50 p-1.5 rounded border border-zinc-800" onclick="copyText('0x1234567890abcdef1234567890abcdef12345678', 'آدرس ولت کپی شد!')">
+                                    0x1234567890abcdef1234567890abcdef12345678 <i class="fa-regular fa-copy text-[10px] text-zinc-500"></i>
+                                </span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-zinc-500">حداقل واریز تتر:</span>
+                                <span class="text-indigo-400">500,000 تومان</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-zinc-900/50 border border-dashed border-zinc-800 rounded-2xl p-4 text-center space-y-2">
+                <p class="text-[11px] text-zinc-500" data-localize="sim_desc">جهت تست کامل خرید، می‌توانید مقدار اعتبار تستی به کیف پول خود اضافه کنید:</p>
+                <button onclick="simulateAddBalance(10000000)" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-4 py-2 rounded-xl text-xs transition inline-flex items-center gap-1.5 shadow-lg shadow-amber-900/20">
+                    <i class="fa-solid fa-circle-plus"></i> شارژ ده‌میلیون تومانی فرضی
+                </button>
+            </div>
+        </section>
+
+        <section id="view-orders" class="hidden space-y-4">
+            <h2 class="text-lg font-black text-zinc-100 flex items-center gap-2">
+                <i class="fa-solid fa-list-check text-brand-500"></i>
+                <span data-localize="orders_history">تاریخچه سفارشات شما</span>
+            </h2>
+            <div id="orders-list-container" class="space-y-3">
+                </div>
+        </section>
+
+        <section id="view-support" class="hidden space-y-5">
+            <div>
+                <h3 class="text-sm font-black text-zinc-300 mb-3" data-localize="faq_title">سوالات متداول</h3>
+                <div class="space-y-2" id="faq-accordion">
+                    </div>
+            </div>
+
+            <div class="border-t border-zinc-800/80 pt-4 space-y-4">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-sm font-black text-zinc-300" data-localize="tickets_title">تیکت‌های پشتیبانی</h3>
+                    <button onclick="openNewTicketModal()" class="bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1 transition">
+                        <i class="fa-solid fa-plus text-[10px]"></i> <span data-localize="new_ticket">ثبت تیکت جدید</span>
+                    </button>
+                </div>
+                <div id="tickets-list-container" class="space-y-3">
+                    </div>
+            </div>
+
+            <div class="bg-gradient-to-tr from-zinc-900 to-zinc-950 border border-zinc-800 rounded-2xl p-5 space-y-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-zinc-800/80 border border-zinc-700 flex items-center justify-center font-bold text-lg text-brand-400">🛡</div>
+                    <div>
+                        <h4 class="text-xs text-zinc-400">پشتیبانی و توسعه دهنده</h4>
+                        <h3 class="text-sm font-bold text-zinc-100">تیم وداد (Vedad Team)</h3>
+                    </div>
+                </div>
+                <p class="text-xs text-zinc-400 leading-relaxed" id="about-desc">بزرگترین تیم ارائه خدمات دیجیتال در زمینه‌های امنیت اکانت، برداشتن محدودیت (Unbxn)، تیک آبی و راهنماهای ارتقا صفحات در پلتفرم‌های اینستاگرام و تلگرام.</p>
+                <div class="flex justify-between text-xs text-zinc-500 pt-1">
+                    <span>تاسیس: 2023</span>
+                    <a href="https://t.me/MehdiZeta" class="text-brand-400 hover:underline">ارتباط تلگرام: @MehdiZeta</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-referrals" class="hidden space-y-4">
+            <div class="bg-gradient-to-tr from-purple-950/40 to-indigo-950/40 border border-brand-900/30 rounded-2xl p-6 text-center space-y-4 relative overflow-hidden">
+                <div class="absolute -left-10 -top-10 w-32 h-32 bg-purple-500/10 rounded-full blur-2xl"></div>
+                <div class="w-12 h-12 bg-purple-500/10 rounded-full flex items-center justify-center mx-auto border border-purple-500/20">
+                    <i class="fa-solid fa-users text-brand-400 text-lg"></i>
+                </div>
+                <div class="space-y-1">
+                    <h3 class="text-base font-black text-zinc-100" data-localize="referral_program">کسب درآمد با معرفی دوستان</h3>
+                    <p class="text-xs text-zinc-400" id="referral-bonus-desc">با معرفی هر فرد از طریق لینک شما، ۵۰,۰۰۰ تومان هدیه به کیف پول هردو نفر واریز خواهد شد!</p>
+                </div>
+            </div>
+
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
+                <label class="text-xs font-bold text-zinc-400 block" data-localize="your_ref_link">لینک معرفی اختصاصی شما:</label>
+                <div class="flex gap-2">
+                    <input type="text" id="referral-link" readonly value="https://t.me/Vedadx_bot?start=ref_849336" class="flex-grow bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-400 font-mono focus:outline-none">
+                    <button onclick="copyText(document.getElementById('referral-link').value, 'لینک دعوت کپی شد!')" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 px-4 py-2 rounded-xl text-xs font-bold border border-zinc-700 transition">
+                        <i class="fa-regular fa-copy"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 text-center">
+                    <h4 class="text-[10px] text-zinc-500 font-bold uppercase mb-1" data-localize="total_referred">تعداد معرفی‌ها</h4>
+                    <p class="text-xl font-bold text-zinc-100" id="ref-count">0 نفر</p>
+                </div>
+                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 text-center">
+                    <h4 class="text-[10px] text-zinc-500 font-bold uppercase mb-1" data-localize="total_bonus">پاداش دریافتی</h4>
+                    <p class="text-xl font-bold text-emerald-500" id="ref-earnings">0 تومان</p>
+                </div>
+            </div>
+
+            <div class="bg-zinc-900/50 border border-dashed border-zinc-800 rounded-2xl p-4 text-center space-y-2">
+                <p class="text-[11px] text-zinc-500" data-localize="ref_sim_desc">برای تست فرایند عضویت دوستان، دکمه شبیه‌ساز دعوت را فشار دهید:</p>
+                <button onclick="simulateInviteFriend()" class="bg-purple-600 hover:bg-purple-500 text-white font-bold px-4 py-2 rounded-xl text-xs transition inline-flex items-center gap-1.5 shadow-lg shadow-purple-900/20">
+                    <i class="fa-solid fa-user-plus"></i> دعوت فرضی یک دوست
+                </button>
+            </div>
+        </section>
+
+        <section id="view-admin" class="hidden space-y-6">
+            <h2 class="text-lg font-black text-red-500 flex items-center gap-2">
+                <i class="fa-solid fa-circle-nodes"></i>
+                <span>پنل کنترل ادمین (Vedad Administration)</span>
+            </h2>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+                    <h4 class="text-[10px] text-zinc-500 font-bold uppercase mb-1">تعداد کل سفارشات</h4>
+                    <p class="text-lg font-black text-zinc-100" id="admin-orders-count">0</p>
+                </div>
+                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+                    <h4 class="text-[10px] text-zinc-500 font-bold uppercase mb-1">درآمد شبیه‌سازی‌شده</h4>
+                    <p class="text-lg font-black text-emerald-500" id="admin-revenue">0 تومان</p>
+                </div>
+                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+                    <h4 class="text-[10px] text-zinc-500 font-bold uppercase mb-1">تیکت‌های باز</h4>
+                    <p class="text-lg font-black text-amber-500" id="admin-open-tickets">0</p>
+                </div>
+                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+                    <h4 class="text-[10px] text-zinc-500 font-bold uppercase mb-1">تعداد کاربران</h4>
+                    <p class="text-lg font-black text-blue-400" id="admin-users-count">1</p>
+                </div>
+            </div>
+
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-4">
+                <h3 class="text-sm font-bold text-zinc-200">مدیریت سریع قیمت و موجودی کالاها</h3>
+                <div class="space-y-3 overflow-y-auto max-h-60 hide-scrollbar" id="admin-product-editor">
+                    </div>
+            </div>
+
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-4">
+                <h3 class="text-sm font-bold text-zinc-200">تغییر زنده وضعیت سفارشات کاربران</h3>
+                <div class="space-y-3 overflow-y-auto max-h-60 hide-scrollbar" id="admin-orders-manager">
+                    </div>
+            </div>
+        </section>
+
+    </main>
+
+    <nav class="fixed bottom-0 inset-x-0 bg-zinc-950/90 backdrop-blur-md border-t border-zinc-800/80 z-40 max-w-lg mx-auto flex justify-around items-center py-2 px-3">
+        <button onclick="switchView('home')" id="btn-nav-home" class="flex flex-col items-center gap-1 text-zinc-400 transition hover:text-brand-400 text-xs py-1 flex-grow">
+            <i class="fa-solid fa-store text-lg"></i>
+            <span data-localize="nav_shop">فروشگاه</span>
+        </button>
+        <button onclick="switchView('cart')" id="btn-nav-cart" class="flex flex-col items-center gap-1 text-zinc-400 transition hover:text-brand-400 text-xs py-1 flex-grow relative">
+            <span id="cart-badge" class="absolute top-0 right-1/4 bg-red-500 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center hidden">0</span>
+            <i class="fa-solid fa-cart-shopping text-lg"></i>
+            <span data-localize="nav_cart">سبد خرید</span>
+        </button>
+        <button onclick="switchView('wallet')" id="btn-nav-wallet" class="flex flex-col items-center gap-1 text-zinc-400 transition hover:text-brand-400 text-xs py-1 flex-grow">
+            <i class="fa-solid fa-wallet text-lg"></i>
+            <span data-localize="nav_wallet">کیف پول</span>
+        </button>
+        <button onclick="switchView('orders')" id="btn-nav-orders" class="flex flex-col items-center gap-1 text-zinc-400 transition hover:text-brand-400 text-xs py-1 flex-grow">
+            <i class="fa-solid fa-clock-rotate-left text-lg"></i>
+            <span data-localize="nav_orders">سفارشات</span>
+        </button>
+        <button onclick="switchView('support')" id="btn-nav-support" class="flex flex-col items-center gap-1 text-zinc-400 transition hover:text-brand-400 text-xs py-1 flex-grow">
+            <i class="fa-solid fa-headset text-lg"></i>
+            <span data-localize="nav_support">پشتیبانی</span>
+        </button>
+        <button onclick="switchView('referrals')" id="btn-nav-referrals" class="flex flex-col items-center gap-1 text-zinc-400 transition hover:text-brand-400 text-xs py-1 flex-grow">
+            <i class="fa-solid fa-share-nodes text-lg"></i>
+            <span data-localize="nav_referrals">دعوت</span>
+        </button>
+        <button onclick="switchView('admin')" id="btn-nav-admin" class="flex flex-col items-center gap-1 text-zinc-400 transition hover:text-red-400 text-xs py-1 flex-grow hidden">
+            <i class="fa-solid fa-gears text-lg"></i>
+            <span>ادمین</span>
+        </button>
+    </nav>
+
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-zinc-900 border border-zinc-800 text-zinc-100 text-xs font-semibold py-3 px-6 rounded-2xl shadow-2xl z-50 transition duration-300 opacity-0 pointer-events-none transform -translate-y-2">
+        پیام سیستم
+    </div>
+
+    <div id="new-ticket-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center">
+                <h3 class="text-sm font-black text-zinc-100" data-localize="create_ticket_title">ارسال تیکت جدید</h3>
+                <button onclick="closeNewTicketModal()" class="text-zinc-500 hover:text-zinc-300"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-zinc-400 mb-1" data-localize="subject">موضوع</label>
+                    <input type="text" id="ticket-subject" placeholder="مثال: سوال در مورد خرید کالا" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-zinc-200 focus:outline-none focus:border-brand-500">
+                </div>
+                <div>
+                    <label class="block text-zinc-400 mb-1" data-localize="message_text">متن پیام</label>
+                    <textarea id="ticket-message" rows="4" placeholder="جزئیات درخواست خود را بنویسید..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-zinc-200 focus:outline-none focus:border-brand-500"></textarea>
+                </div>
+            </div>
+            <button onclick="submitTicket()" class="w-full bg-brand-600 hover:bg-brand-500 text-white font-bold py-2.5 rounded-xl text-xs transition" data-localize="send">ارسال تیکت</button>
+        </div>
+    </div>
+
+    <script>
+        // --- Const Values from Python DB Setup ---
+        const LEADER_ID = 6134208070;
+        const VICE_MASTERS = [5462818609, 8493363682, 7984182809];
+
+        // --- Multi-Language Dictionary ---
+        const localization = {
+            fa: {
+                categories: "دسته‌بندی‌ها",
+                products: "لیست خدمات و ابزارها",
+                my_cart: "سبد خرید شما",
+                have_promo: "کد تخفیف دارید؟",
+                apply: "اعمال",
+                subtotal: "مجموع اقلام:",
+                discount: "تخفیف:",
+                final_total: "مبلغ قابل پرداخت:",
+                pay_now: "ثبت نهایی و پرداخت از ولت",
+                wallet_balance: "موجودی کیف پول شما",
+                safe_deposit: "امن و معتبر از درگاه اختصاصی",
+                charge_wallet: "روش‌های افزایش اعتبار",
+                sim_desc: "جهت تست کامل خرید، می‌توانید مقدار اعتبار تستی به کیف پول خود اضافه کنید:",
+                orders_history: "تاریخچه سفارشات شما",
+                faq_title: "سوالات متداول",
+                tickets_title: "تیکت‌های پشتیبانی",
+                new_ticket: "ثبت تیکت جدید",
+                referral_program: "کسب درآمد با معرفی دوستان",
+                your_ref_link: "لینک معرفی اختصاصی شما:",
+                total_referred: "تعداد معرفی‌ها",
+                total_bonus: "پاداش دریافتی",
+                ref_sim_desc: "برای تست فرایند عضویت دوستان، دکمه شبیه‌ساز دعوت را فشار دهید:",
+                nav_shop: "فروشگاه",
+                nav_cart: "سبد خرید",
+                nav_wallet: "کیف پول",
+                nav_orders: "سفارشات",
+                nav_support: "پشتیبانی",
+                nav_referrals: "دعوت",
+                create_ticket_title: "ارسال تیکت جدید",
+                subject: "موضوع",
+                message_text: "متن پیام",
+                send: "ارسال تیکت"
+            },
+            en: {
+                categories: "Categories",
+                products: "Services & Tools List",
+                my_cart: "Your Shopping Cart",
+                have_promo: "Have a promo code?",
+                apply: "Apply",
+                subtotal: "Subtotal:",
+                discount: "Discount:",
+                final_total: "Final Total:",
+                pay_now: "Checkout & Pay with Wallet",
+                wallet_balance: "Your Wallet Balance",
+                safe_deposit: "Secure deposit using premium methods",
+                charge_wallet: "Recharge Payment Methods",
+                sim_desc: "For testing checkout, you can add dynamic sandbox balance:",
+                orders_history: "Your Orders History",
+                faq_title: "Frequently Asked Questions",
+                tickets_title: "Support Tickets",
+                new_ticket: "Open New Ticket",
+                referral_program: "Refer Friends & Get Rewards",
+                your_ref_link: "Your Invitation Link:",
+                total_referred: "Referred Users",
+                total_bonus: "Earned Bonus",
+                ref_sim_desc: "To simulate a successful referral invite, tap below:",
+                nav_shop: "Shop",
+                nav_cart: "Cart",
+                nav_wallet: "Wallet",
+                nav_orders: "Orders",
+                nav_support: "Support",
+                nav_referrals: "Referral",
+                create_ticket_title: "Open a New Ticket",
+                subject: "Subject",
+                message_text: "Message text",
+                send: "Send Ticket"
+            }
+        };
+
+        // --- Core Categories DB Seed Mock ---
+        const categories = [
+            { id: 1, name_fa: "Bxn", name_en: "Bxn", emoji: "🔓" },
+            { id: 2, name_fa: "Unbxn", name_en: "Unbxn", emoji: "🔓" },
+            { id: 3, name_fa: "H@ck", name_en: "H@ck", emoji: "🛠" },
+            { id: 4, name_fa: "رشد", name_en: "Growth", emoji: "📈" },
+            { id: 5, name_fa: "امنیت", name_en: "Security", emoji: "🔐" },
+            { id: 6, name_fa: "وریفای", name_en: "Verify", emoji: "✅" }
+        ];
+
+        // --- Database Seeding matching exact Python values ---
+        const defaultProducts = [
+            { id: 1, category_id: 1, name_fa: 'متاوريفای اینستاگرام', name_en: 'Instagram Metaverify', price: 4500000, description_fa: 'Bxn هر اکانتی (Bxn any Acc)', description_en: 'Bxn any Acc', emoji: '🔓', stock: -1 },
+            { id: 2, category_id: 1, name_fa: 'خصوصی اینستاگرام', name_en: 'Instagram Private', price: 4500000, description_fa: 'Bxn هر اکانتی (Bxn any Acc)', description_en: 'Bxn any Acc', emoji: '🔓', stock: 15 },
+            { id: 3, category_id: 1, name_fa: 'گیمینگ اینستاگرام', name_en: 'Instagram Gaming', price: 4500000, description_fa: 'Bxn هر اکانتی (Bxn any Acc)', description_en: 'Bxn any Acc', emoji: '🔓', stock: -1 },
+            { id: 4, category_id: 1, name_fa: 'بلاگر اینستاگرام', name_en: 'Instagram Blogger', price: 4500000, description_fa: 'Bxn هر اکانتی (Bxn any Acc)', description_en: 'Bxn any Acc', emoji: '🔓', stock: -1 },
+            { id: 5, category_id: 1, name_fa: 'اکانت تلگرام', name_en: 'Telegram Account', price: 5000000, description_fa: 'Bxn هر اکانتی (Bxn any Acc)', description_en: 'Bxn any Acc', emoji: '⚔️', stock: 5 },
+            { id: 6, category_id: 1, name_fa: 'کانال تلگرام', name_en: 'Telegram Channel', price: 5000000, description_fa: 'Bxn هر اکانتی (Bxn any Acc)', description_en: 'Bxn any Acc', emoji: '⚔️', stock: -1 },
+            { id: 7, category_id: 1, name_fa: 'گروه تلگرام', name_en: 'Telegram Group', price: 5000000, description_fa: 'Bxn هر اکانتی (Bxn any Acc)', description_en: 'Bxn any Acc', emoji: '⚔️', stock: -1 },
+            { id: 8, category_id: 2, name_fa: 'Unbxn اینستاگرام', name_en: 'Unbxn Instagram', price: 2500000, description_fa: 'حذف اکانت از Bxn (Removing an account from Bxn)', description_en: 'Removing an account from Bxn', emoji: '🔓', stock: -1 },
+            { id: 9, category_id: 2, name_fa: 'Unbxn تلگرام', name_en: 'Unbxn Telegram', price: 2000000, description_fa: 'حذف اکانت از Bxn (Removing an account from Bxn)', description_en: 'Removing an account from Bxn', emoji: '🔓', stock: -1 },
+            { id: 10, category_id: 3, name_fa: 'ابزار', name_en: 'Tools', price: 3000000, description_fa: 'دارای ابزار‌های تست نفوذ و هک (Have penetration testing and hacking tools)', description_en: 'Have penetration testing and hacking tools', emoji: '🛠', stock: -1 },
+            { id: 11, category_id: 3, name_fa: 'تست نفوذ', name_en: 'Penetration Test', price: 8000000, description_fa: 'دارای ابزار‌های تست نفوذ و هک (Have penetration testing and hacking tools)', description_en: 'Have penetration testing and hacking tools', emoji: '🛡', stock: -1 },
+            { id: 12, category_id: 4, name_fa: 'رشد الگوریتم', name_en: 'Algorithm Growth', price: 3500000, description_fa: 'راهنمای مدیریت صفحه با رشد بالا (A Guide to Managing a High-Growth Page)', description_en: 'A Guide to Managing a High-Growth Page', emoji: '📈', stock: -1 },
+            { id: 13, category_id: 5, name_fa: 'امنیت پیج', name_en: 'Page Security', price: 2800000, description_fa: 'محافظت از اکانت (Account protection)', description_en: 'Account protection', emoji: '🔐', stock: -1 },
+            { id: 14, category_id: 6, name_fa: 'تیک آبی', name_en: 'Blue Tick', price: 6000000, description_fa: 'تیک آبی اینستاگرام (Instagram blue checkmark.)', description_en: 'Instagram blue checkmark.', emoji: '✅', stock: -1 }
+        ];
+
+        const defaultFAQ = [
+            { q_fa: 'چطور سفارش بدم؟', q_en: 'How to order?', a_fa: 'وارد فروشگاه شوید، محصول را انتخاب کنید و روی خرید بزنید. موجودی کافی نیست؟ ابتدا کیف پول را شارژ کنید.', a_en: 'Go to shop, select product and click buy. If balance is low, charge your wallet first.' },
+            { q_fa: 'زمان تحویل سفارش چقدر است؟', q_en: 'What is the delivery time?', a_fa: 'بسته به نوع سرویس بین ۱ تا ۲۴ ساعت.', a_en: 'Depending on service type, 1 to 24 hours.' },
+            { q_fa: 'چطور کیف پول شارژ کنم؟', q_en: 'How to charge wallet?', a_fa: 'از منوی کیف پول، روش پرداخت (کارت یا ولت) را انتخاب کنید و رسید را به پشتیبانی ارسال کنید.', a_en: 'From wallet menu, choose payment method (card or wallet) and send receipt to support.' }
+        ];
+
+        // --- Reactive App State (Stored inside LocalStorage for persistency) ---
+        let appState = {
+            language: 'fa', // Default language
+            user: {
+                id: LEADER_ID, // fallback default
+                username: "VedadLeader",
+                firstName: "Mohammad Mahdi",
+                lastName: "",
+                role: "leader" // leader, vice, user
+            },
+            balance: 5000000, // starting balance: 5,000,000 Toman
+            cart: [],
+            orders: [],
+            tickets: [],
+            referralCount: 0,
+            referralEarnings: 0,
+            products: [...defaultProducts], // mutable in-app by admin
+            currentFilter: null
+        };
+
+        // --- Init App and load persistent state ---
+        function initApp() {
+            // Load saved state from localStorage
+            const savedState = localStorage.getItem('vedad_shop_state');
+            if (savedState) {
+                appState = JSON.parse(savedState);
+            }
+
+            // Sync with Telegram WebApp SDK if loaded in real Telegram
+            const tg = window.Telegram?.WebApp;
+            if (tg) {
+                tg.expand();
+                tg.ready();
+                if (tg.initDataUnsafe?.user) {
+                    const tgUser = tg.initDataUnsafe.user;
+                    appState.user.id = tgUser.id;
+                    appState.user.username = tgUser.username || "no_username";
+                    appState.user.firstName = tgUser.first_name || "User";
+                    appState.user.lastName = tgUser.last_name || "";
+                    
+                    // Assign Role
+                    if (tgUser.id === LEADER_ID) {
+                        appState.user.role = "leader";
+                    } else if (VICE_MASTERS.includes(tgUser.id)) {
+                        appState.user.role = "vice";
+                    } else {
+                        appState.user.role = "user";
+                    }
+                }
+            }
+
+            // Apply translations dynamically on startup
+            applyLocalization();
+
+            // Setup and Render Views
+            renderCategories();
+            renderProducts();
+            renderCart();
+            renderWallet();
+            renderOrders();
+            renderTickets();
+            renderFAQ();
+            renderReferrals();
+            
+            // Check admin status
+            checkAdminPrivileges();
+            
+            // Trigger visual updates
+            updateBadges();
+            saveState();
+        }
+
+        // --- Save state to localStorage ---
+        function saveState() {
+            localStorage.setItem('vedad_shop_state', JSON.stringify(appState));
+        }
+
+        // --- Language Toggle & Localizer ---
+        function toggleLanguage() {
+            appState.language = (appState.language === 'fa') ? 'en' : 'fa';
+            const btnText = document.getElementById('lang-btn-txt');
+            btnText.innerText = (appState.language === 'fa') ? 'EN' : 'FA';
+            
+            applyLocalization();
+            renderCategories();
+            renderProducts();
+            renderCart();
+            renderWallet();
+            renderOrders();
+            renderTickets();
+            renderFAQ();
+            renderReferrals();
+            saveState();
+            showToast(appState.language === 'fa' ? "زبان به فارسی تغییر یافت" : "Language changed to English");
+        }
+
+        function applyLocalization() {
+            const lang = appState.language;
+            document.documentElement.lang = lang;
+            document.documentElement.dir = (lang === 'fa') ? 'rtl' : 'ltr';
+
+            // Localize DOM components
+            const elementsToLocalize = document.querySelectorAll('[data-localize]');
+            elementsToLocalize.forEach(el => {
+                const key = el.getAttribute('data-localize');
+                if (localization[lang][key]) {
+                    el.innerText = localization[lang][key];
+                }
+            });
+
+            // Localize static tags and banners
+            const aboutDesc = document.getElementById('about-desc');
+            if (lang === 'fa') {
+                aboutDesc.innerText = "بزرگترین تیم ارائه خدمات دیجیتال در زمینه‌های امنیت اکانت، برداشتن محدودیت (Unbxn)، تیک آبی و راهنماهای ارتقا صفحات در پلتفرم‌های اینستاگرام و تلگرام.";
+                document.getElementById('banner-title').innerText = "🎉 تخفیف ویژه نوروزی! ۴۰٪ تخفیف روی همه محصولات";
+                document.getElementById('search-input').placeholder = "جستجو در بین خدمات...";
+                document.getElementById('promo-input').placeholder = "کد را اینجا وارد کنید";
+                document.getElementById('ticket-subject').placeholder = "مثال: سوال در مورد خرید کالا";
+                document.getElementById('ticket-message').placeholder = "جزئیات درخواست خود را بنویسید...";
+                document.getElementById('referral-bonus-desc').innerText = "با معرفی هر فرد از طریق لینک شما، ۵۰,۰۰۰ تومان هدیه به کیف پول هردو نفر واریز خواهد شد!";
+            } else {
+                aboutDesc.innerText = "Largest digital services provider: Account protection, Unbxn services, Page Security, Blue Tick verify guidelines, Instagram & Telegram Growth strategies.";
+                document.getElementById('banner-title').innerText = "🎉 Nowruz Special! 40% OFF on all products";
+                document.getElementById('search-input').placeholder = "Search for services...";
+                document.getElementById('promo-input').placeholder = "Enter coupon code";
+                document.getElementById('ticket-subject').placeholder = "e.g., Question about my order";
+                document.getElementById('ticket-message').placeholder = "Write details of your request...";
+                document.getElementById('referral-bonus-desc').innerText = "Refer friends to get 50,000 Toman deposited instantly inside both wallets!";
+            }
+        }
+
+        // --- Router (Switching Views) ---
+        function switchView(viewId) {
+            // Hide all view screens
+            const views = ['view-home', 'view-cart', 'view-wallet', 'view-orders', 'view-support', 'view-referrals', 'view-admin'];
+            views.forEach(v => {
+                const element = document.getElementById(v);
+                if (element) element.classList.add('hidden');
+            });
+
+            // Show target view screen
+            const targetView = document.getElementById(`view-${viewId}`);
+            if (targetView) targetView.classList.remove('hidden');
+
+            // De-activate all nav buttons
+            const navButtons = ['btn-nav-home', 'btn-nav-cart', 'btn-nav-wallet', 'btn-nav-orders', 'btn-nav-support', 'btn-nav-referrals', 'btn-nav-admin'];
+            navButtons.forEach(btn => {
+                const navBtn = document.getElementById(btn);
+                if (navBtn) {
+                    navBtn.classList.remove('text-brand-400', 'font-bold');
+                    navBtn.classList.add('text-zinc-400');
+                }
+            });
+
+            // Activate current nav button
+            const activeBtn = document.getElementById(`btn-nav-${viewId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-zinc-400');
+                activeBtn.classList.add('text-brand-400', 'font-bold');
+            }
+
+            // Scroll to top of app
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // Re-render view based states
+            if (viewId === 'cart') renderCart();
+            if (viewId === 'orders') renderOrders();
+            if (viewId === 'admin') renderAdminPanel();
+        }
+
+        // --- Render System Logic ---
+        function renderCategories() {
+            const container = document.getElementById('categories-grid');
+            container.innerHTML = '';
+            
+            categories.forEach(cat => {
+                const isSelected = appState.currentFilter === cat.id;
+                const name = appState.language === 'fa' ? cat.name_fa : cat.name_en;
+                const activeClasses = isSelected ? 'bg-brand-600 border-brand-500 text-white scale-95' : 'bg-zinc-900 border-zinc-800 hover:bg-zinc-800 text-zinc-300';
+                
+                const card = `
+                    <div onclick="toggleCategoryFilter(${cat.id})" class="border ${activeClasses} rounded-2xl p-3 flex flex-col items-center justify-center text-center cursor-pointer transform active:scale-95 transition duration-200">
+                        <span class="text-xl mb-1">${cat.emoji}</span>
+                        <span class="text-xs font-bold">${name}</span>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+        }
+
+        function toggleCategoryFilter(catId) {
+            if (appState.currentFilter === catId) {
+                appState.currentFilter = null;
+            } else {
+                appState.currentFilter = catId;
+            }
+            renderCategories();
+            renderProducts();
+        }
+
+        function formatPrice(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (appState.language === 'fa' ? " تومان" : " Tomans");
+        }
+
+        function renderProducts() {
+            const container = document.getElementById('products-list');
+            container.innerHTML = '';
+            let list = appState.products;
+
+            // Apply category filter
+            if (appState.currentFilter) {
+                list = list.filter(p => p.category_id === appState.currentFilter);
+            }
+
+            // Apply search term
+            const searchVal = document.getElementById('search-input').value.trim().toLowerCase();
+            if (searchVal) {
+                list = list.filter(p => {
+                    const name = appState.language === 'fa' ? p.name_fa : p.name_en;
+                    const desc = appState.language === 'fa' ? p.description_fa : p.description_en;
+                    return name.toLowerCase().includes(searchVal) || desc.toLowerCase().includes(searchVal);
+                });
+            }
+
+            document.getElementById('products-count').innerText = `${list.length} ${appState.language === 'fa' ? "محصول" : "Products"}`;
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 bg-zinc-900 border border-zinc-800 rounded-2xl">
+                        <i class="fa-solid fa-triangle-exclamation text-brand-500 text-3xl mb-2"></i>
+                        <p class="text-xs text-zinc-500">${appState.language === 'fa' ? "هیچ خدماتی پیدا نشد." : "No services found."}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.forEach(p => {
+                const name = appState.language === 'fa' ? p.name_fa : p.name_en;
+                const desc = appState.language === 'fa' ? p.description_fa : p.description_en;
+                const isOutOfStock = p.stock === 0;
+                const stockLabel = p.stock === -1 ? 
+                    (appState.language === 'fa' ? "موجود نامحدود" : "Unlimited Stock") : 
+                    `${appState.language === 'fa' ? "موجودی:" : "Stock:"} ${p.stock}`;
+
+                const card = `
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 flex flex-col md:flex-row justify-between gap-3 items-start md:items-center relative overflow-hidden">
+                        <div class="space-y-1.5 flex-grow">
+                            <div class="flex items-center gap-1.5">
+                                <span class="bg-zinc-800 p-1 rounded text-sm">${p.emoji}</span>
+                                <h3 class="text-sm font-black text-zinc-100">${name}</h3>
+                            </div>
+                            <p class="text-xs text-zinc-400 line-clamp-2">${desc}</p>
+                            <div class="flex items-center gap-2 text-[10px] text-zinc-500">
+                                <span><i class="fa-solid fa-box text-[9px]"></i> ${stockLabel}</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between md:flex-col items-center md:items-end gap-3 w-full md:w-auto border-t md:border-t-0 border-zinc-800 pt-3 md:pt-0">
+                            <span class="text-sm font-black text-amber-500">${formatPrice(p.price)}</span>
+                            <button onclick="addToCart(${p.id})" ${isOutOfStock ? 'disabled' : ''} class="${isOutOfStock ? 'bg-zinc-800 text-zinc-600' : 'bg-brand-600 hover:bg-brand-500 text-white'} px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 active:scale-95 transform">
+                                <i class="fa-solid fa-cart-plus"></i> ${isOutOfStock ? (appState.language === 'fa' ? "اتمام موجودی" : "Out of stock") : (appState.language === 'fa' ? "افزودن به سبد" : "Add to Cart")}
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+        }
+
+        function handleSearch() {
+            renderProducts();
+        }
+
+        // --- Cart Operations ---
+        function addToCart(productId) {
+            const product = appState.products.find(p => p.id === productId);
+            if (!product) return;
+
+            // Check stock
+            if (product.stock === 0) {
+                showToast(appState.language === 'fa' ? "موجودی این محصول به پایان رسیده!" : "Product out of stock!");
+                return;
+            }
+
+            const cartItem = appState.cart.find(item => item.product_id === productId);
+            if (cartItem) {
+                // If stock limited, verify limit
+                if (product.stock !== -1 && cartItem.quantity >= product.stock) {
+                    showToast(appState.language === 'fa' ? "امکان سفارش بیش از موجودی وجود ندارد" : "Cannot order more than available stock");
+                    return;
+                }
+                cartItem.quantity++;
+            } else {
+                appState.cart.push({
+                    product_id: productId,
+                    quantity: 1
+                });
+            }
+
+            updateBadges();
+            saveState();
+            showToast(appState.language === 'fa' ? `${product.name_fa} به سبد خرید اضافه شد.` : `${product.name_en} added to cart.`);
+            
+            // Try haptic feedback
+            window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred("success");
+        }
+
+        function changeCartQty(productId, amount) {
+            const item = appState.cart.find(i => i.product_id === productId);
+            if (!item) return;
+
+            const product = appState.products.find(p => p.id === productId);
+
+            if (amount > 0) {
+                if (product.stock !== -1 && item.quantity >= product.stock) {
+                    showToast(appState.language === 'fa' ? "امکان سفارش بیش از موجودی وجود ندارد" : "Cannot order more than available stock");
+                    return;
+                }
+                item.quantity++;
+            } else {
+                item.quantity--;
+                if (item.quantity <= 0) {
+                    appState.cart = appState.cart.filter(i => i.product_id !== productId);
+                }
+            }
+
+            renderCart();
+            updateBadges();
+            saveState();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items-container');
+            container.innerHTML = '';
+            
+            if (appState.cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 bg-zinc-900 border border-zinc-800 rounded-2xl">
+                        <i class="fa-solid fa-cart-shopping text-zinc-600 text-4xl mb-2"></i>
+                        <p class="text-xs text-zinc-500">${appState.language === 'fa' ? "سبد خرید شما خالی است." : "Your cart is empty."}</p>
+                    </div>
+                `;
+                updateCartTotals();
+                return;
+            }
+
+            appState.cart.forEach(item => {
+                const p = appState.products.find(prod => prod.id === item.product_id);
+                if (!p) return;
+
+                const name = appState.language === 'fa' ? p.name_fa : p.name_en;
+                const card = `
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3 flex justify-between items-center">
+                        <div class="space-y-1">
+                            <h4 class="text-xs font-black text-zinc-100 flex items-center gap-1">
+                                <span>${p.emoji}</span> ${name}
+                            </h4>
+                            <p class="text-[11px] text-amber-500">${formatPrice(p.price)}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="changeCartQty(${p.id}, -1)" class="w-8 h-8 rounded-lg bg-zinc-850 hover:bg-zinc-800 text-zinc-400 hover:text-red-400 font-bold border border-zinc-800 transition flex items-center justify-center text-xs">-</button>
+                            <span class="text-xs font-mono font-bold text-zinc-200 w-6 text-center">${item.quantity}</span>
+                            <button onclick="changeCartQty(${p.id}, 1)" class="w-8 h-8 rounded-lg bg-zinc-850 hover:bg-zinc-800 text-zinc-400 hover:text-emerald-400 font-bold border border-zinc-800 transition flex items-center justify-center text-xs">+</button>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+
+            updateCartTotals();
+        }
+
+        let appliedDiscountPercent = 0;
+
+        function applyPromoCode() {
+            const input = document.getElementById('promo-input').value.trim().toUpperCase();
+            const msg = document.getElementById('promo-msg');
+            msg.className = "text-[11px] font-bold";
+
+            if (!input) {
+                msg.innerText = appState.language === 'fa' ? "لطفاً کد را وارد کنید" : "Please enter a code";
+                msg.className += " text-red-500";
+                msg.classList.remove('hidden');
+                return;
+            }
+
+            if (input === 'VEDAD40') {
+                appliedDiscountPercent = 40;
+                msg.innerText = appState.language === 'fa' ? "تبریک! کد تخفیف ۴۰٪ اعمال شد." : "Awesome! 40% discount applied.";
+                msg.className += " text-emerald-500";
+                msg.classList.remove('hidden');
+                window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred("success");
+            } else if (input === 'START10') {
+                appliedDiscountPercent = 10;
+                msg.innerText = appState.language === 'fa' ? "تبریک! کد تخفیف ۱۰٪ اعمال شد." : "Awesome! 10% discount applied.";
+                msg.className += " text-emerald-500";
+                msg.classList.remove('hidden');
+                window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred("success");
+            } else {
+                appliedDiscountPercent = 0;
+                msg.innerText = appState.language === 'fa' ? "کد تخفیف معتبر نیست!" : "Invalid promo code!";
+                msg.className += " text-red-500";
+                msg.classList.remove('hidden');
+                window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred("error");
+            }
+
+            updateCartTotals();
+        }
+
+        function updateCartTotals() {
+            let subtotal = 0;
+            appState.cart.forEach(item => {
+                const p = appState.products.find(prod => prod.id === item.product_id);
+                if (p) {
+                    subtotal += (p.price * item.quantity);
+                }
+            });
+
+            const discount = (subtotal * appliedDiscountPercent) / 100;
+            const finalTotal = subtotal - discount;
+
+            document.getElementById('cart-subtotal').innerText = formatPrice(subtotal);
+            document.getElementById('cart-discount').innerText = formatPrice(discount);
+            document.getElementById('cart-final-total').innerText = formatPrice(finalTotal);
+        }
+
+        // --- Wallet Logic ---
+        function renderWallet() {
+            const formatted = formatPrice(appState.balance);
+            document.getElementById('header-balance').innerText = formatted;
+            document.getElementById('wallet-balance-big').innerText = formatted;
+        }
+
+        function simulateAddBalance(amount) {
+            appState.balance += amount;
+            renderWallet();
+            saveState();
+            showToast(appState.language === 'fa' ? `مبلغ ${formatPrice(amount)} به کیف پول افزوده شد.` : `Simulated sandbox: Added ${formatPrice(amount)}`);
+            window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred("success");
+        }
+
+        // --- Checkout Order Logic ---
+        function processCheckout() {
+            if (appState.cart.length === 0) {
+                showToast(appState.language === 'fa' ? "سبد خرید شما خالی است" : "Your cart is empty");
+                return;
+            }
+
+            let subtotal = 0;
+            appState.cart.forEach(item => {
+                const p = appState.products.find(prod => prod.id === item.product_id);
+                if (p) {
+                    subtotal += (p.price * item.quantity);
+                }
+            });
+
+            const discount = (subtotal * appliedDiscountPercent) / 100;
+            const finalTotal = subtotal - discount;
+
+            if (appState.balance < finalTotal) {
+                showToast(appState.language === 'fa' ? "موجودی کافی نیست! کیف پول خود را شارژ کنید." : "Insufficient balance! Please charge wallet first.");
+                switchView('wallet');
+                window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred("error");
+                return;
+            }
+
+            // Verify stock levels again and deduct
+            for (let i = 0; i < appState.cart.length; i++) {
+                const item = appState.cart[i];
+                const p = appState.products.find(prod => prod.id === item.product_id);
+                if (p && p.stock !== -1) {
+                    if (p.stock < item.quantity) {
+                        showToast(appState.language === 'fa' ? `موجودی ناکافی برای ${p.name_fa}` : `Insufficient stock for ${p.name_en}`);
+                        return;
+                    }
+                    p.stock -= item.quantity; // Deduct stock
+                }
+            }
+
+            // Deduct balance
+            appState.balance -= finalTotal;
+
+            // Generate Order
+            const orderId = "ORD-" + Math.floor(100000 + Math.random() * 900000);
+            const newOrder = {
+                id: orderId,
+                date: new Date().toLocaleDateString(appState.language === 'fa' ? 'fa-IR' : 'en-US'),
+                items: appState.cart.map(item => {
+                    const p = appState.products.find(prod => prod.id === item.product_id);
+                    return {
+                        id: item.product_id,
+                        name: appState.language === 'fa' ? p.name_fa : p.name_en,
+                        price: p.price,
+                        quantity: item.quantity
+                    };
+                }),
+                subtotal: subtotal,
+                discount: discount,
+                final: finalTotal,
+                status: 'pending' // pending, completed, processing
+            };
+
+            appState.orders.unshift(newOrder); // Add to front of history
+            appState.cart = []; // Reset cart
+            appliedDiscountPercent = 0; // Reset coupon
+            document.getElementById('promo-input').value = '';
+            document.getElementById('promo-msg').classList.add('hidden');
+
+            updateBadges();
+            renderWallet();
+            renderProducts(); // reflects new stock
+            saveState();
+
+            showToast(appState.language === 'fa' ? "سفارش شما ثبت شد و با موفقیت پرداخت گردید!" : "Order placed successfully!");
+            switchView('orders');
+            
+            // Try haptic alert
+            window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred("success");
+
+            // Simulating Live Auto-Complete backend process:
+            setTimeout(() => {
+                const o = appState.orders.find(ord => ord.id === orderId);
+                if (o && o.status === 'pending') {
+                    o.status = 'completed';
+                    saveState();
+                    renderOrders();
+                    showToast(appState.language === 'fa' ? `سفارش ${orderId} تکمیل و فعال شد!` : `Order ${orderId} has been successfully completed!`);
+                }
+            }, 6000); // 6 seconds simulation
+        }
+
+        function renderOrders() {
+            const container = document.getElementById('orders-list-container');
+            container.innerHTML = '';
+
+            if (appState.orders.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 bg-zinc-900 border border-zinc-800 rounded-2xl">
+                        <i class="fa-solid fa-box-open text-zinc-600 text-4xl mb-2"></i>
+                        <p class="text-xs text-zinc-500">${appState.language === 'fa' ? "شما هیچ سفارشی ثبت نکرده‌اید." : "No orders found."}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            appState.orders.forEach(o => {
+                let statusBadge = '';
+                let statusText = '';
+                if (o.status === 'pending') {
+                    statusBadge = 'bg-amber-500/10 text-amber-500 border border-amber-500/20';
+                    statusText = appState.language === 'fa' ? 'در انتظار بررسی' : 'Pending Review';
+                } else if (o.status === 'processing') {
+                    statusBadge = 'bg-blue-500/10 text-blue-500 border border-blue-500/20';
+                    statusText = appState.language === 'fa' ? 'در حال تحویل' : 'Processing';
+                } else {
+                    statusBadge = 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20';
+                    statusText = appState.language === 'fa' ? 'کامل شده' : 'Completed';
+                }
+
+                let itemsList = o.items.map(i => `${i.name} (x${i.quantity})`).join(', ');
+
+                const card = `
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-mono font-bold text-zinc-200">#${o.id}</span>
+                            <span class="${statusBadge} text-[10px] font-bold px-2 py-0.5 rounded-full">${statusText}</span>
+                        </div>
+                        <div class="text-xs text-zinc-400 space-y-1">
+                            <p><span class="text-zinc-500">${appState.language === 'fa' ? "اقلام:" : "Items:"}</span> ${itemsList}</p>
+                            <p><span class="text-zinc-500">${appState.language === 'fa' ? "تاریخ سفارش:" : "Order Date:"}</span> ${o.date}</p>
+                        </div>
+                        <div class="flex justify-between items-center border-t border-zinc-800 pt-3 text-xs">
+                            <span class="text-zinc-500">${appState.language === 'fa' ? "مبلغ نهایی:" : "Final Price:"}</span>
+                            <span class="font-black text-emerald-500">${formatPrice(o.final)}</span>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+        }
+
+        // --- Support Tickets & FAQ ---
+        function renderFAQ() {
+            const container = document.getElementById('faq-accordion');
+            container.innerHTML = '';
+
+            defaultFAQ.forEach((faq, index) => {
+                const q = appState.language === 'fa' ? faq.q_fa : faq.q_en;
+                const a = appState.language === 'fa' ? faq.a_fa : faq.a_en;
+
+                const accordion = `
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden">
+                        <button onclick="toggleAccordion(${index})" class="w-full px-4 py-3 text-right flex justify-between items-center text-xs font-bold text-zinc-200 hover:bg-zinc-850">
+                            <span>${q}</span>
+                            <i id="faq-icon-${index}" class="fa-solid fa-chevron-down text-zinc-500 transition-transform"></i>
+                        </button>
+                        <div id="faq-ans-${index}" class="hidden px-4 pb-3 pt-1 text-xs text-zinc-400 leading-relaxed border-t border-zinc-800/50">
+                            ${a}
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += accordion;
+            });
+        }
+
+        function toggleAccordion(index) {
+            const ans = document.getElementById(`faq-ans-${index}`);
+            const icon = document.getElementById(`faq-icon-${index}`);
+            
+            if (ans.classList.contains('hidden')) {
+                ans.classList.remove('hidden');
+                icon.classList.add('rotate-180');
+            } else {
+                ans.classList.add('hidden');
+                icon.classList.remove('rotate-180');
+            }
+        }
+
+        function openNewTicketModal() {
+            document.getElementById('new-ticket-modal').classList.remove('hidden');
+        }
+
+        function closeNewTicketModal() {
+            document.getElementById('new-ticket-modal').classList.add('hidden');
+        }
+
+        function submitTicket() {
+            const subjectInput = document.getElementById('ticket-subject').value.trim();
+            const messageInput = document.getElementById('ticket-message').value.trim();
+
+            if (!subjectInput || !messageInput) {
+                showToast(appState.language === 'fa' ? "موضوع و متن پیام را بنویسید." : "Please fill in all fields.");
+                return;
+            }
+
+            const ticketId = "TCK-" + Math.floor(1000 + Math.random() * 9000);
+            const newTicket = {
+                id: ticketId,
+                subject: subjectInput,
+                created_at: new Date().toLocaleTimeString(appState.language === 'fa' ? 'fa-IR' : 'en-US'),
+                messages: [
+                    { sender: 'user', text: messageInput, time: new Date().toLocaleTimeString(appState.language === 'fa' ? 'fa-IR' : 'en-US') }
+                ],
+                status: 'open'
+            };
+
+            appState.tickets.unshift(newTicket);
+            saveState();
+
+            document.getElementById('ticket-subject').value = '';
+            document.getElementById('ticket-message').value = '';
+            closeNewTicketModal();
+            renderTickets();
+            showToast(appState.language === 'fa' ? "تیکت شما ثبت گردید." : "Ticket opened successfully.");
+
+            // Simulate Support reply after 5 seconds
+            setTimeout(() => {
+                const t = appState.tickets.find(tick => tick.id === ticketId);
+                if (t) {
+                    t.messages.push({
+                        sender: 'admin',
+                        text: appState.language === 'fa' ? 
+                            "سلام وقت بخیر، درخواست شما جهت بررسی به کارشناس بخش وداد ارجاع شد. ظرف چند ساعت آینده پاسخ نهایی در همین جا ارسال خواهد شد. از شکیبایی شما سپاسگزاریم." : 
+                            "Hello, your request has been forwarded to Vedad Team support experts. A resolution will be posted shortly. Thank you for your patience.",
+                        time: new Date().toLocaleTimeString(appState.language === 'fa' ? 'fa-IR' : 'en-US')
+                    });
+                    t.status = 'answered';
+                    saveState();
+                    renderTickets();
+                    showToast(appState.language === 'fa' ? "پشتیبانی به تیکت شما پاسخ داد!" : "Support replied to your ticket!");
+                    window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred("success");
+                }
+            }, 5000);
+        }
+
+        function renderTickets() {
+            const container = document.getElementById('tickets-list-container');
+            container.innerHTML = '';
+
+            if (appState.tickets.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-6 bg-zinc-900 border border-zinc-800 rounded-2xl">
+                        <p class="text-xs text-zinc-500">${appState.language === 'fa' ? "تاکنون تیکتی ثبت نکرده‌اید." : "You have no support tickets."}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            appState.tickets.forEach(t => {
+                const statusColor = t.status === 'open' ? 'bg-amber-500/15 text-amber-500 border border-amber-500/20' : 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/20';
+                const statusText = t.status === 'open' ? (appState.language === 'fa' ? 'در انتظار پاسخ' : 'Awaiting Reply') : (appState.language === 'fa' ? 'پاسخ داده شده' : 'Replied');
+
+                let messagesMarkup = t.messages.map(m => `
+                    <div class="flex flex-col gap-1 p-2.5 rounded-xl text-xs max-w-[85%] ${m.sender === 'user' ? 'bg-brand-600 text-white mr-auto' : 'bg-zinc-850 text-zinc-300 ml-auto'}">
+                        <span class="font-semibold leading-relaxed">${m.text}</span>
+                        <span class="text-[9px] text-zinc-400 self-end">${m.time}</span>
+                    </div>
+                `).join('');
+
+                const item = `
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-bold text-zinc-300">${t.subject}</span>
+                            <span class="${statusColor} text-[10px] px-2 py-0.5 rounded-full font-bold">${statusText}</span>
+                        </div>
+                        <div class="space-y-2 border-t border-zinc-800/60 pt-3 flex flex-col gap-2">
+                            ${messagesMarkup}
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += item;
+            });
+        }
+
+        // --- Invite & Referral System ---
+        function renderReferrals() {
+            document.getElementById('ref-count').innerText = `${appState.referralCount} ${appState.language === 'fa' ? "نفر" : "People"}`;
+            document.getElementById('ref-earnings').innerText = formatPrice(appState.referralEarnings);
+            document.getElementById('referral-link').value = `https://t.me/Vedadx_bot?start=ref_${appState.user.id}`;
+        }
+
+        function simulateInviteFriend() {
+            appState.referralCount++;
+            const bonus = 50000; // 50k Toman per referral invite
+            appState.referralEarnings += bonus;
+            appState.balance += bonus;
+
+            renderWallet();
+            renderReferrals();
+            saveState();
+
+            showToast(appState.language === 'fa' ? `تبریک! یک نفر با لینک شما وارد شد و ۵۰,۰۰۰ تومان هدیه گرفتید.` : `Invite Sim: Friend joined. You received ${formatPrice(bonus)}`);
+            window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred("success");
+        }
+
+        // --- Admin Dashboard Logic ---
+        function checkAdminPrivileges() {
+            // Unlocks Admin panel navigation button if user is Leader or Vice Master
+            if (appState.user.role === 'leader' || appState.user.role === 'vice') {
+                const adminBtn = document.getElementById('btn-nav-admin');
+                if (adminBtn) adminBtn.classList.remove('hidden');
+                
+                document.getElementById('user-role-label').innerText = appState.user.role === 'leader' ? "👑 لیدر سیستم" : "⭐ معاون سیستم";
+            }
+            document.getElementById('user-display-name').innerText = appState.user.firstName + ' ' + appState.user.lastName;
+            document.getElementById('user-avatar').innerText = appState.user.firstName.charAt(0).toUpperCase();
+        }
+
+        function renderAdminPanel() {
+            // 1. Core Analytics calculation
+            const totalOrders = appState.orders.length;
+            const revenue = appState.orders.reduce((sum, order) => order.status === 'completed' ? sum + order.final : sum, 0);
+            const openTickets = appState.tickets.filter(t => t.status === 'open').length;
+
+            document.getElementById('admin-orders-count').innerText = totalOrders;
+            document.getElementById('admin-revenue').innerText = formatPrice(revenue);
+            document.getElementById('admin-open-tickets').innerText = openTickets;
+            document.getElementById('admin-users-count').innerText = appState.referralCount + 1; // invited users + admin
+
+            // 2. Dynamic Product Editor List
+            const productEditor = document.getElementById('admin-product-editor');
+            productEditor.innerHTML = '';
+
+            appState.products.forEach(p => {
+                const name = appState.language === 'fa' ? p.name_fa : p.name_en;
+                const editorCard = `
+                    <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 space-y-2 text-xs">
+                        <div class="flex justify-between font-bold">
+                            <span>${p.emoji} ${name}</span>
+                            <span class="text-zinc-500">ID: ${p.id}</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <div class="flex-grow">
+                                <label class="text-[9px] text-zinc-500">قیمت (تومان)</label>
+                                <input type="number" value="${p.price}" onchange="adminUpdateProduct(${p.id}, 'price', this.value)" class="w-full bg-zinc-900 border border-zinc-800 rounded px-2 py-1 text-xs text-amber-500 font-mono">
+                            </div>
+                            <div class="w-24">
+                                <label class="text-[9px] text-zinc-500">موجودی (-1 نامحدود)</label>
+                                <input type="number" value="${p.stock}" onchange="adminUpdateProduct(${p.id}, 'stock', this.value)" class="w-full bg-zinc-900 border border-zinc-800 rounded px-2 py-1 text-xs text-zinc-300 font-mono">
+                            </div>
+                        </div>
+                    </div>
+                `;
+                productEditor.innerHTML += editorCard;
+            });
+
+            // 3. Admin Orders Management
+            const ordersManager = document.getElementById('admin-orders-manager');
+            ordersManager.innerHTML = '';
+
+            if (appState.orders.length === 0) {
+                ordersManager.innerHTML = `<p class="text-xs text-zinc-500 text-center py-4">هیچ سفارشی جهت مدیریت یافت نشد</p>`;
+                return;
+            }
+
+            appState.orders.forEach(o => {
+                const actionButton = o.status !== 'completed' ? `
+                    <button onclick="adminCompleteOrder('${o.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold px-2 py-1 rounded transition flex items-center gap-1">
+                        تکمیل سفارش <i class="fa-solid fa-check"></i>
+                    </button>
+                ` : `<span class="text-[10px] text-zinc-500">سفارش نهایی شده است</span>`;
+
+                const itemMarkup = `
+                    <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-xs space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="font-mono font-bold text-zinc-300">#${o.id}</span>
+                            <span class="font-mono font-bold text-amber-500">${formatPrice(o.final)}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <p class="text-zinc-500">وضعیت: <span class="font-bold text-zinc-300">${o.status}</span></p>
+                            ${actionButton}
+                        </div>
+                    </div>
+                `;
+                ordersManager.innerHTML += itemMarkup;
+            });
+        }
+
+        function adminUpdateProduct(id, field, value) {
+            const product = appState.products.find(p => p.id === id);
+            if (product) {
+                product[field] = parseInt(value);
+                saveState();
+                renderProducts(); // refresh user front-facing view
+                showToast(`محصول ${id} بروزرسانی شد.`);
+            }
+        }
+
+        function adminCompleteOrder(orderId) {
+            const order = appState.orders.find(ord => ord.id === orderId);
+            if (order) {
+                order.status = 'completed';
+                saveState();
+                renderAdminPanel(); // refresh dashboard metrics
+                renderOrders(); // refresh customer order page
+                showToast(`سفارش ${orderId} با موفقیت توسط ادمین تکمیل شد.`);
+                window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred("success");
+            }
+        }
+
+        // --- Common Utils & Feedback ---
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            toast.innerText = text;
+            toast.classList.remove('opacity-0', '-translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-2');
+            }, 3000);
+        }
+
+        function copyText(value, successMsg) {
+            navigator.clipboard.writeText(value).then(() => {
+                showToast(successMsg);
+                window.Telegram?.WebApp?.HapticFeedback?.impactOccurred("medium");
+            });
+        }
+
+        function updateBadges() {
+            // Calculates cart Badge dynamic count
+            let totalQty = appState.cart.reduce((sum, item) => sum + item.quantity, 0);
+            const cartBadge = document.getElementById('cart-badge');
+            
+            if (totalQty > 0) {
+                cartBadge.innerText = totalQty;
+                cartBadge.classList.remove('hidden');
+            } else {
+                cartBadge.classList.add('hidden');
+            }
+        }
+
+        // Start initialization
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
